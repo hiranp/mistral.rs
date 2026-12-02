@@ -1,12 +1,5 @@
-on: 
-  schedule:
-      - cron: '0 0 * * 1'
-  push:
-    branches: 
-      - master
-  pull_request:
-    branches: 
-      - master
+on:
+  # Disabled to save Actions minutes: manual only.
   workflow_dispatch:
 
 name: Continuous integration
