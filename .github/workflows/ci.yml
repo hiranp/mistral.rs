@@ -1,12 +1,5 @@
-on: 
-  schedule:
-      - cron: '0 0 * * 1'
-  push:
-    branches: 
-      - master
-  pull_request:
-    branches: 
-      - master
+on:
+  # Disabled to save Actions minutes: manual only.
   workflow_dispatch:
 
 name: Continuous integration
@@ -21,7 +14,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macOS-latest]
+        os: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && fromJSON('["ubuntu-latest","windows-latest","macOS-latest"]') || fromJSON('["ubuntu-latest"]') }}
         rust: [stable]
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +29,7 @@ jobs:
 
   check-metal:
     name: Check (metal)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: macOS-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +48,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, windows-latest, macOS-latest]
+        os: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && fromJSON('["ubuntu-latest","windows-latest","macOS-latest"]') || fromJSON('["ubuntu-latest"]') }}
         rust: [stable]
     steps:
       - uses: actions/checkout@v4
@@ -75,7 +69,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macOS-latest]
+        os: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && fromJSON('["ubuntu-latest","macOS-latest"]') || fromJSON('["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -85,6 +79,7 @@ jobs:
 
   installer-windows:
     name: Installer (Windows, ${{ matrix.shell }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     strategy:
       matrix:
